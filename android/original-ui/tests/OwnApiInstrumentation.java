@@ -1,0 +1,19 @@
+package local.animates.originalui.tests;
+import android.app.*;import android.content.*;import android.os.*;import java.io.*;import java.lang.reflect.*;import java.util.*;import java.util.concurrent.atomic.AtomicReference;import org.json.*;
+/** One fixed synthetic question through the original UI action adapter and own real model. */
+public final class OwnApiInstrumentation extends Instrumentation {
+    private Context context;private JSONArray checks=new JSONArray();
+    private Class<?> type(String n)throws Exception{return Class.forName(n,true,context.getClassLoader());}
+    private Object field(Object o,String n)throws Exception{Field f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);}
+    private void check(boolean v,String n)throws Exception{checks.put(new JSONObject().put("name",n).put("passed",v));if(!v)throw new Exception(n);}
+    private void action(Object c,Object event)throws Exception{Method m=c.getClass().getDeclaredMethod("action",Object.class);m.setAccessible(true);AtomicReference<Throwable> failure=new AtomicReference<>();runOnMainSync(()->{try{m.invoke(c,event);}catch(Throwable e){failure.set(e);}});if(failure.get()!=null)throw new Exception("Original action failed");}
+    public void onCreate(Bundle b){super.onCreate(b);start();}
+    public void onStart(){Bundle out=new Bundle();JSONObject result=new JSONObject();try{
+        context=getTargetContext();check(context.getPackageName().equals("inc.animation.animate.selfuse.validation"),"fixed_QA_UID_only");
+        startActivitySync(new Intent().setClassName(context.getPackageName(),"local.animates.originalui.OriginalUiActivity").putExtra("screen","conversation").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));Class<?> cc=type("local.animates.originalui.OriginalConversation");Field active=cc.getDeclaredField("active");active.setAccessible(true);Object controller=((java.lang.ref.WeakReference<?>)active.get(null)).get();Object cfg=field(controller,"config");String key=(String)cfg.getClass().getField("key").get(cfg);check(!key.isEmpty()&&!context.getSharedPreferences("selfuse_config",0).getAll().toString().contains(key),"own_model_key_imported_and_encrypted");check(!new File(context.getFilesDir(),"selfuse-private.json").exists(),"plaintext_chat_staging_removed");check(cfg.getClass().getField("contextTurns").getInt(cfg)==0,"fixed_question_without_chat_history_context");
+        Object store=field(controller,"store");Method count=store.getClass().getMethod("count",String.class);int before=(Integer)count.invoke(store,"Yuki");action(controller,type("mr.v").getConstructor(String.class).newInstance("Reply with exactly MOBILE_API_CONNECTION_OK."));action(controller,type("mr.d0").getField("a").get(null));long deadline=SystemClock.elapsedRealtime()+100000;
+        while((Integer)count.invoke(store,"Yuki")==before&&SystemClock.elapsedRealtime()<deadline){Thread.sleep(100);if(field(controller,"request")==null)break;}
+        check((Integer)count.invoke(store,"Yuki")==before+2,"actual_own_model_round_archived_as_complete_pair");List<?> rows=(List<?>)store.getClass().getMethod("recent",String.class,int.class).invoke(store,"Yuki",2);JSONObject answer=(JSONObject)rows.get(rows.size()-1);check(answer.optString("content").contains("MOBILE_API_CONNECTION_OK")&&!answer.optBoolean("incomplete"),"real_model_returns_expected_fixed_marker");result.put("passed",true);
+    }catch(Throwable e){try{result.put("passed",false).put("failure_class",e.getClass().getName()).put("safe_reason",String.valueOf(e.getMessage()).replaceAll("[^A-Za-z0-9_ .]","?"));}catch(Exception ignored){}}
+    try{result.put("checks",checks).put("real_provider",true).put("fixed_synthetic_input",true).put("human_conversation",false);out.putString("receipt",result.toString());}catch(Exception ignored){}finish(Activity.RESULT_OK,out);}
+}
