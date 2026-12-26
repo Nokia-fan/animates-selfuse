@@ -2,6 +2,9 @@
 import html
 import re
 
+# Recognize compact and spaced products without consuming Markdown emphasis.
+_PRODUCT = re.compile(r'(?<!\d)\d+(?:\.\d+)?(?:(?:\*|[ \t]+\*[ \t]+)\d+(?:\.\d+)?)+')
+
 VOICE_STYLE = ('当前界面用于实时语音对话。请用自然口语和简短纯文本回答，通常先用一两句话回应；'
                '用户要求详细说明时再展开。聊天时像熟人语音一样鲜活灵动，可按语境自然带入少量口语语气词与轻笑'
                '（如“嘿”“呀”“啦”“呢”“哎呀”“哈哈”等），让语调更有起伏，但不过度堆砌。'
@@ -12,6 +15,12 @@ VOICE_STYLE = ('当前界面用于实时语音对话。请用自然口语和简�
 
 def protected_boundary(text, boundary, final=False):
     """Do not cut links or paired Markdown/action spans across TTS requests."""
+    if '*' in text:
+        for product in _PRODUCT.finditer(text):
+            if product.start() < boundary < product.end():
+                boundary = product.end()
+        # Preserve character offsets for the caller that slices the original text.
+        text = _PRODUCT.sub(lambda match: match[0].replace('*', '×'), text)
     for match in re.finditer(r'\*{1,2}[^*\n]*\*{1,2}|!?\[[^\]\n]*\]\([^\)\n]*\)|[（(][^（）()\n]*[）)]|```[\s\S]*?```', text):
         if match.start()<boundary<match.end():boundary=match.end()
     prefix=text[:boundary]
@@ -34,7 +43,7 @@ def plain_text(text, *, speech=False):
     text = re.sub(r'[（(]\s*'+action+r'[^（）()\n]{0,55}[）)]', '', text)
     text = re.sub(r'\*{1,2}\s*'+action+r'[^*\n]{0,55}\*{1,2}', '', text)
     text = re.sub(r'(?m)^\s{0,3}(?:#{1,6}\s+|>\s*|[-+*]\s+|\d+[.)、]\s+)', '', text)
-    if speech:text=re.sub(r'(?<=\d)\*(?=\d)','乘',text)
+    text = _PRODUCT.sub(lambda match: re.sub(r'[ \t]*\*[ \t]*', '乘' if speech else '*', match[0]), text)
     text = re.sub(r'(?<!\d)\*+|\*+(?!\d)|`+|~~', '', text)
     text = re.sub(r'(?<!\w)_{1,2}|_{1,2}(?!\w)', '', text)
     if speech:

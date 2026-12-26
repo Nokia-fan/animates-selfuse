@@ -1,5 +1,11 @@
 # Animates 自用改造交接与现状
 
+## 2026-12-26 · 语音分句中的数字乘号
+
+在 `windows-bridge/conversation_text.py` 中统一处理 `3*5` 和 `3 * 5`。数字间的乘号不再让分句器等待 Markdown 结束标记。分句位置落在完整乘式中间时，延至乘式末尾，显示文本保留乘号，送往合成的文本使用“乘”。
+
+从 `windows-bridge` 目录执行 `python -B -m unittest -v test_conversation_text`，4 项通过。原有 `test_speech_quality` 和 `test_speech_buffer` 直接导入时需要归档中缺失的 `character_effects.json`。单独加载其中的纯文本和缓冲测试类，另有 6 项通过。尚未验证语音服务、实际听感或客户端播放。后续可在具备原始配置的环境里复测流式分段。
+
 ## 2026-12-11 · 697516 内置 LLM 独立检测
 
 桌面双击「双击检测阿妮LLM.cmd」可测试一次当前 697516 APK 的内置聊天配置。源码 work/android_ani_trial/tools/check_ani_llm.py 和 check_ani_llm.cmd。电脑三轮固定文本及一次启动器检查均按要求返回，雷电隔离版冷启动及单独聊天检查各失败一次，随后实际输入框连续发送四次均收到正文。手机无回复的具体原因待查。见 apk-reverse/MOBILE_ANI_BAILIAN_COMPARISON_20261203.md 的 12 月 11 日补记。
