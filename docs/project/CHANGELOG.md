@@ -1,4 +1,7 @@
 # Animates 项目更新记录
+## 2026-12-26 · Windows 语音按中文语序处理百分数
+
+`windows-bridge/conversation_text.py` 在语音清理阶段识别正负号、整数和小数百分比，保护分句中的百分数、取模式和裸 HTTP(S) 链接。新增 `windows-bridge/test_spoken_percentages.py`，8 项离线文本和缓冲测试通过。交付源码与测试，未打包或部署。后续需用实际语音核对读音、断句。
 
 ## 2026-12-11 · 697516 内置 LLM 独立检测
 
