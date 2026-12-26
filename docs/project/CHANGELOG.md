@@ -1,5 +1,11 @@
 # Animates 项目更新记录
 
+## 2026-12-26 · 语音分句中的数字乘号
+
+修复带空格的乘式丢失运算符，以及单个数字乘号使语音分句推迟到流结束的问题。修改 `windows-bridge/conversation_text.py`，新增 `windows-bridge/test_conversation_text.py`。紧写、空格、制表符、小数和连续乘法都有覆盖，并检查强调和动作文字的原有处理。
+
+4 项独立回归修复前共触发 7 次失败，修复后全部通过。另有 6 项既有测试通过隔离加载核验。缺少 `character_effects.json`，未执行整套桥接集成测试。此次只交付源码和测试，无安装包，真实语音播放待在完整环境中验证。
+
 ## 2026-12-11 · 697516 内置 LLM 独立检测
 
 桌面双击「双击检测阿妮LLM.cmd」可测试一次当前 697516 APK 的内置聊天配置。源码 work/android_ani_trial/tools/check_ani_llm.py 和 check_ani_llm.cmd。电脑三轮固定文本及一次启动器检查均按要求返回，雷电隔离版冷启动及单独聊天检查各失败一次，随后实际输入框连续发送四次均收到正文。手机无回复的具体原因待查。见 apk-reverse/MOBILE_ANI_BAILIAN_COMPARISON_20261203.md 的 12 月 11 日补记。
